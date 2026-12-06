@@ -126,6 +126,6 @@ jobs:
           name: sigstore
       - uses: softprops/action-gh-release@v3.0.3
         with:
-          draft: true
+          draft: false
           files: "*"
           generate_release_notes: true
