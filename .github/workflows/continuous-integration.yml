@@ -56,8 +56,11 @@ jobs:
         # For convenience, make sure we fail fast if for whatever reason the install gets blocked on some GUI prompt.
         timeout-minutes: 5
       # Starting from windows-2022, the Windows Audio engine doesn't seem to
-      # be started by default anymore.
+      # be started by default anymore. On newer runner images it is already
+      # running, in which case `net start` exits 1 with error 2182; that is not
+      # a failure for us, so don't let it kill the job.
       - run: net start audiosrv
+        continue-on-error: true
       # Obviously this doesn't do any kind of thorough testing. We just want to
       # make sure that the executables are not obviously broken.
       - run: src/out/install/${{ matrix.msvc_config }}/bin/PortAudioDevices.exe
