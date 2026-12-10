@@ -636,7 +636,7 @@ namespace flexasio
         return bufferSizes;
     }
 
-    void FlexASIO::GetBufferSize(long* minSize, long* maxSize, long* preferredSize, long* granularity)
+    void FlexASIO::GetBufferSize(ASIOInt32* minSize, ASIOInt32* maxSize, ASIOInt32* preferredSize, ASIOInt32* granularity)
     {
         const auto bufferSizes = ComputeBufferSizes();
         *minSize = bufferSizes.minimum;
@@ -646,7 +646,7 @@ namespace flexasio
         Log() << "Returning: min buffer size " << *minSize << ", max buffer size " << *maxSize << ", preferred buffer size " << *preferredSize << ", granularity " << *granularity;
     }
 
-    void FlexASIO::GetChannels(long* numInputChannels, long* numOutputChannels)
+    void FlexASIO::GetChannels(ASIOInt32* numInputChannels, ASIOInt32* numOutputChannels)
     {
         *numInputChannels = GetInputChannelCount();
         *numOutputChannels = GetOutputChannelCount();
@@ -1136,7 +1136,7 @@ namespace flexasio
         return ComputeLatency(static_cast<long>((output ? stream_info->outputLatency : stream_info->inputLatency) * sampleRate), output, bufferSizeInFrames);
     }
 
-    void FlexASIO::GetLatencies(long* inputLatency, long* outputLatency)
+    void FlexASIO::GetLatencies(ASIOInt32* inputLatency, ASIOInt32* outputLatency)
     {
         if (preparedState.has_value())
         {
@@ -1205,7 +1205,7 @@ namespace flexasio
         Log() << "Returning input latency of " << *inputLatency << " samples and output latency of " << *outputLatency << " samples";
     }
 
-    void FlexASIO::PreparedState::GetLatencies(long* inputLatency, long* outputLatency)
+    void FlexASIO::PreparedState::GetLatencies(ASIOInt32* inputLatency, ASIOInt32* outputLatency)
     {
         *inputLatency = flexASIO.ComputeLatencyFromStream(streamWithExclusivity.stream.get(), /*output=*/false, buffers.bufferSizeInFrames);
         *outputLatency = flexASIO.ComputeLatencyFromStream(streamWithExclusivity.stream.get(), /*output=*/true, buffers.bufferSizeInFrames);

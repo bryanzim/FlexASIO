@@ -75,7 +75,7 @@ namespace flexasio
                     strcpy_s(name, 32U, "FlexASIO");
                 });
             }
-            long getDriverVersion() noexcept final
+            ASIOInt32 getDriverVersion() noexcept final
             {
                 Enter("getDriverVersion()", [] {});
                 return 0;
@@ -93,14 +93,14 @@ namespace flexasio
                     string[error.size()] = '\0';
                 });
             }
-            ASIOError getClockSources(ASIOClockSource* clocks, long* numSources) noexcept final;
-            ASIOError setClockSource(long reference) noexcept final;
-            ASIOError getBufferSize(long* minSize, long* maxSize, long* preferredSize, long* granularity) noexcept final
+            ASIOError getClockSources(ASIOClockSource* clocks, ASIOInt32* numSources) noexcept final;
+            ASIOError setClockSource(ASIOInt32 reference) noexcept final;
+            ASIOError getBufferSize(ASIOInt32* minSize, ASIOInt32* maxSize, ASIOInt32* preferredSize, ASIOInt32* granularity) noexcept final
             {
                 return EnterWithMethod("getBufferSize()", &FlexASIO::GetBufferSize, minSize, maxSize, preferredSize, granularity);
             }
 
-            ASIOError getChannels(long* numInputChannels, long* numOutputChannels) noexcept final
+            ASIOError getChannels(ASIOInt32* numInputChannels, ASIOInt32* numOutputChannels) noexcept final
             {
                 return EnterWithMethod("getChannels()", &FlexASIO::GetChannels, numInputChannels, numOutputChannels);
             }
@@ -129,7 +129,7 @@ namespace flexasio
                 return EnterWithMethod("getSampleRate()", &FlexASIO::GetSampleRate, sampleRate);
             }
 
-            ASIOError createBuffers(ASIOBufferInfo* bufferInfos, long numChannels, long bufferSize, ASIOCallbacks* callbacks) noexcept final
+            ASIOError createBuffers(ASIOBufferInfo* bufferInfos, ASIOInt32 numChannels, ASIOInt32 bufferSize, ASIOCallbacks* callbacks) noexcept final
             {
                 return EnterWithMethod("createBuffers()", &FlexASIO::CreateBuffers, bufferInfos, numChannels, bufferSize, callbacks);
             }
@@ -137,7 +137,7 @@ namespace flexasio
             {
                 return EnterWithMethod("disposeBuffers()", &FlexASIO::DisposeBuffers);
             }
-            ASIOError getLatencies(long* inputLatency, long* outputLatency) noexcept final
+            ASIOError getLatencies(ASIOInt32* inputLatency, ASIOInt32* outputLatency) noexcept final
             {
                 return EnterWithMethod("getLatencies()", &FlexASIO::GetLatencies, inputLatency, outputLatency);
             }
@@ -165,7 +165,7 @@ namespace flexasio
                     flexASIO->ControlPanel();
                 });
             }
-            ASIOError future(long selector, [[maybe_unused]] void* params) noexcept final
+            ASIOError future(ASIOInt32 selector, [[maybe_unused]] void* params) noexcept final
             {
                 return Enter("future()", [&] {
                     Log() << "Requested future selector: " << ::dechamps_ASIOUtil::GetASIOFutureSelectorString(selector);
@@ -253,7 +253,7 @@ namespace flexasio
             return EnterInitialized(context, [&] { return ((*flexASIO).*method)(std::forward<Args>(args)...); });
         }
 
-        ASIOError CFlexASIO::getClockSources(ASIOClockSource* clocks, long* numSources) noexcept
+        ASIOError CFlexASIO::getClockSources(ASIOClockSource* clocks, ASIOInt32* numSources) noexcept
         {
             return Enter("getClockSources()", [&] {
                 if ((!clocks) || (!numSources) || (*numSources < 1))
@@ -270,7 +270,7 @@ namespace flexasio
             });
         }
 
-        ASIOError CFlexASIO::setClockSource(long reference) noexcept
+        ASIOError CFlexASIO::setClockSource(ASIOInt32 reference) noexcept
         {
             return Enter("setClockSource()", [&] {
                 Log() << "reference = " << reference;

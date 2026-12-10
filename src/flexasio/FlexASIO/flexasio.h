@@ -40,8 +40,8 @@ namespace flexasio
     public:
         explicit FlexASIO(void* sysHandle);
 
-        void GetBufferSize(long* minSize, long* maxSize, long* preferredSize, long* granularity);
-        void GetChannels(long* numInputChannels, long* numOutputChannels);
+        void GetBufferSize(ASIOInt32* minSize, ASIOInt32* maxSize, ASIOInt32* preferredSize, ASIOInt32* granularity);
+        void GetChannels(ASIOInt32* numInputChannels, ASIOInt32* numOutputChannels);
         void GetChannelInfo(ASIOChannelInfo* info);
         [[nodiscard]] bool CanSampleRate(ASIOSampleRate sampleRate);
         void SetSampleRate(ASIOSampleRate requestedSampleRate);
@@ -50,7 +50,7 @@ namespace flexasio
         void CreateBuffers(ASIOBufferInfo* bufferInfos, long numChannels, long bufferSize, ASIOCallbacks* callbacks);
         void DisposeBuffers();
 
-        void GetLatencies(long* inputLatency, long* outputLatency);
+        void GetLatencies(ASIOInt32* inputLatency, ASIOInt32* outputLatency);
         void Start();
         void Stop();
         void GetSamplePosition(ASIOSamples* sPos, ASIOTimeStamp* tStamp);
@@ -103,7 +103,7 @@ namespace flexasio
 
             [[nodiscard]] bool IsChannelActive(bool isInput, long channel) const noexcept;
 
-            void GetLatencies(long* inputLatency, long* outputLatency);
+            void GetLatencies(ASIOInt32* inputLatency, ASIOInt32* outputLatency);
             void Start();
             void Stop();
 
