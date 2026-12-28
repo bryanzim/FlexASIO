@@ -1,12 +1,14 @@
 ---
-description: C++ style for first-party sources
+description: C++ style for first-party sources; reapply after upstream merges
 globs: "**/*.{h,hpp,ipp,cpp}"
-alwaysApply: false
+alwaysApply: true
 ---
 
 # C++ style
 
-Apply these rules to new and edited first-party C++ and to the vendored Excel SDK callback sources. Do not restyle third-party code under `out` or external trees. Leave the Excel C API structs, flexible arrays, and calling conventions in the XLCALL headers unchanged.
+Apply these rules to new and edited first-party C++. First-party sources are `src/flexasio` and the owned library forks `src/dechamps_ASIOUtil`, `src/dechamps_cpputil`, `src/dechamps_cpplog`, and `src/ASIOTest`. Do not restyle third-party code under `src/out`, `src/portaudio`, `src/libsndfile`, `src/cxxopts`, `src/tinytoml`, the ASIO SDK, or `src/dechamps_CMakeUtils`.
+
+After a merge from an upstream remote, reapply this guide to every first-party C++ file the merge brought in or changed. For this repository, upstream is `dechamps/FlexASIO`. For an owned library fork, upstream is the matching `dechamps` remote. Format the restyled files with the repository `.clang-format`. Leave third-party trees in the merge as they arrived.
 
 - Brace-initialize objects: `Vector{ x, y }`, `std::size_t count{ 0U }`. Keep parentheses when braces change meaning, such as `std::vector<T>(count)` or a constructor that would be narrowed by braces.
 - Suffix unsigned indices, sizes, and unsigned constants by value: `U` through 4294967295, `ULL` above that. Do not suffix signed, floating, or character literals.
