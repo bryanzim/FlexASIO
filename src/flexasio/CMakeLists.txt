@@ -1,13 +1,25 @@
-cmake_minimum_required(VERSION 3.21)
+cmake_minimum_required(VERSION 3.24)
 project(FlexASIO DESCRIPTION "FlexASIO Universal ASIO Driver")
+
+if(NOT WIN32)
+	message(FATAL_ERROR "FlexASIO builds on Windows.")
+endif()
+
+if(NOT MSVC)
+	message(FATAL_ERROR
+		"FlexASIO builds with MSVC or clang-cl (the Visual Studio ClangCL toolset). "
+		"Configure with the Visual Studio generator, or pass -T ClangCL for Clang.")
+endif()
 
 if(CMAKE_SIZEOF_VOID_P EQUAL 4)
 	set(FLEXASIO_PLATFORM x86)
 elseif(CMAKE_SIZEOF_VOID_P EQUAL 8)
 	set(FLEXASIO_PLATFORM x64)
 else()
-	set(FLEXASIO_PLATFORM unknown)
+	message(FATAL_ERROR "FlexASIO builds for x86 and x64 only.")
 endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/../cmake/LatestStandards.cmake")
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}/CMakeModules")
 find_package(tinytoml MODULE REQUIRED)
@@ -16,10 +28,6 @@ find_package(dechamps_cpplog CONFIG REQUIRED)
 find_package(dechamps_cpputil CONFIG REQUIRED)
 find_package(dechamps_ASIOUtil CONFIG REQUIRED)
 find_package(ASIOTest CONFIG REQUIRED)
-
-set(CMAKE_CXX_STANDARD 23)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_EXTENSIONS OFF)
 # clang-cl accepts the MSVC warning flags below except /analyze and
 # /external:anglebrackets. /analyze is unknown, and /external:anglebrackets is
 # unused, which /WX turns into an error.
