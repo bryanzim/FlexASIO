@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.11)
+cmake_minimum_required(VERSION 3.21)
 project(FlexASIO DESCRIPTION "FlexASIO Universal ASIO Driver")
 
 if(CMAKE_SIZEOF_VOID_P EQUAL 4)
@@ -17,7 +17,9 @@ find_package(dechamps_cpputil CONFIG REQUIRED)
 find_package(dechamps_ASIOUtil CONFIG REQUIRED)
 find_package(ASIOTest CONFIG REQUIRED)
 
-set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 # clang-cl accepts the MSVC warning flags below except /analyze and
 # /external:anglebrackets. /analyze is unknown, and /external:anglebrackets is
 # unused, which /WX turns into an error.

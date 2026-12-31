@@ -1,6 +1,6 @@
 # FlexASIO CMake superbuild.
 
-cmake_minimum_required(VERSION 3.11)
+cmake_minimum_required(VERSION 3.21)
 project(flexasio DESCRIPTION "FlexASIO Universal ASIO Driver Superbuild")
 include(ExternalProject)
 set(INTERNAL_INSTALL_PREFIX "${CMAKE_CURRENT_BINARY_DIR}/install")
@@ -28,6 +28,9 @@ endif()
 # The Visual Studio generator selects clang-cl through the ClangCL toolset
 # rather than CMAKE_CXX_COMPILER. Pass that toolset through to each external project.
 set(EXTERNAL_PROJECT_GENERATOR_ARGS "")
+if(CMAKE_GENERATOR)
+    list(APPEND EXTERNAL_PROJECT_GENERATOR_ARGS CMAKE_GENERATOR "${CMAKE_GENERATOR}")
+endif()
 if(CMAKE_GENERATOR_PLATFORM)
     list(APPEND EXTERNAL_PROJECT_GENERATOR_ARGS CMAKE_GENERATOR_PLATFORM "${CMAKE_GENERATOR_PLATFORM}")
 endif()
