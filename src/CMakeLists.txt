@@ -1,12 +1,49 @@
 # FlexASIO CMake superbuild.
 
-cmake_minimum_required(VERSION 3.21)
+cmake_minimum_required(VERSION 3.24)
+
+# FLEXASIO_BUILD_ALL configures four inner builds (MSVC and Clang, x86 and x64).
+# Each inner build includes this file again with FLEXASIO_BUILD_ALL left OFF.
+option(FLEXASIO_BUILD_ALL "Build x86 and x64 FlexASIO with both MSVC and Clang" OFF)
+
+if(FLEXASIO_BUILD_ALL)
+    project(flexasio DESCRIPTION "FlexASIO Universal ASIO Driver Superbuild" LANGUAGES NONE)
+    include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/MatrixBuild.cmake")
+    return()
+endif()
+
 project(flexasio DESCRIPTION "FlexASIO Universal ASIO Driver Superbuild")
+
+if(NOT WIN32)
+    message(FATAL_ERROR "FlexASIO builds on Windows.")
+endif()
+
+if(NOT MSVC)
+    message(FATAL_ERROR
+        "FlexASIO builds with MSVC or clang-cl (the Visual Studio ClangCL toolset). "
+        "Configure with the Visual Studio generator, or pass -T ClangCL for Clang.")
+endif()
+
+if(NOT CMAKE_SIZEOF_VOID_P EQUAL 4 AND NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
+    message(FATAL_ERROR "FlexASIO builds for x86 and x64 only.")
+endif()
+
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/LatestStandards.cmake")
+
 include(ExternalProject)
 set(INTERNAL_INSTALL_PREFIX "${CMAKE_CURRENT_BINARY_DIR}/install")
+file(TO_CMAKE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake/LatestStandards.cmake" FLEXASIO_LATEST_STANDARDS)
 set(CMAKE_ARGS
     "-DCMAKE_INSTALL_PREFIX=${INTERNAL_INSTALL_PREFIX}"
     "-DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE}"
+    "-UCMAKE_PROJECT_INCLUDE"
+)
+# Apply the latest C/C++ modes to third-party projects. Owned libraries already
+# set their own language standard; clang-cl /WX treats a second /std:c++latest
+# as an unused argument.
+set(THIRD_PARTY_CMAKE_ARGS
+    ${CMAKE_ARGS}
+    "-DCMAKE_PROJECT_INCLUDE=${FLEXASIO_LATEST_STANDARDS}"
 )
 
 # External projects configure themselves and would otherwise rediscover cl.exe.
@@ -23,6 +60,10 @@ if(NOT CMAKE_GENERATOR MATCHES "Visual Studio")
     if(CMAKE_LINKER)
         list(APPEND CMAKE_ARGS "-DCMAKE_LINKER=${CMAKE_LINKER}")
     endif()
+    set(THIRD_PARTY_CMAKE_ARGS
+        ${CMAKE_ARGS}
+        "-DCMAKE_PROJECT_INCLUDE=${FLEXASIO_LATEST_STANDARDS}"
+    )
 endif()
 
 # The Visual Studio generator selects clang-cl through the ClangCL toolset
@@ -60,7 +101,7 @@ ExternalProject_Add(
     ${EXTERNAL_PROJECT_GENERATOR_ARGS}
     SOURCE_DIR "${CMAKE_CURRENT_LIST_DIR}/cxxopts"
     INSTALL_DIR "${INTERNAL_INSTALL_PREFIX}"
-    CMAKE_ARGS ${CMAKE_ARGS}
+    CMAKE_ARGS ${THIRD_PARTY_CMAKE_ARGS}
     BUILD_ALWAYS
     EXCLUDE_FROM_ALL
 )
@@ -71,7 +112,7 @@ ExternalProject_Add(
     ${EXTERNAL_PROJECT_GENERATOR_ARGS}
     SOURCE_DIR "${CMAKE_CURRENT_LIST_DIR}/libsndfile"
     INSTALL_DIR "${INTERNAL_INSTALL_PREFIX}"
-    CMAKE_ARGS ${CMAKE_ARGS} -DBUILD_PROGRAMS=OFF -DBUILD_SHARED_LIBS=ON
+    CMAKE_ARGS ${THIRD_PARTY_CMAKE_ARGS} -DBUILD_PROGRAMS=OFF -DBUILD_SHARED_LIBS=ON
     BUILD_ALWAYS USES_TERMINAL_BUILD TRUE
     EXCLUDE_FROM_ALL
 )
@@ -83,7 +124,7 @@ ExternalProject_Add(
     SOURCE_DIR "${CMAKE_CURRENT_LIST_DIR}/portaudio"
     INSTALL_DIR "${INTERNAL_INSTALL_PREFIX}"
     BUILD_ALWAYS TRUE USES_TERMINAL_BUILD TRUE
-    CMAKE_ARGS ${CMAKE_ARGS}
+    CMAKE_ARGS ${THIRD_PARTY_CMAKE_ARGS}
         -DPA_ENABLE_DEBUG_OUTPUT=ON
         -DPA_BUILD_SHARED_LIBS=ON
         "-DCMAKE_PROJECT_PortAudio_INCLUDE=${CMAKE_CURRENT_LIST_DIR}/portaudio.cmake"
